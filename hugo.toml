@@ -23,7 +23,7 @@ disableKinds = ['RSS', 'taxonomy', 'term']
 [params]
   gtmId = 'GTM-NTW3V9X'
   logoImage = '/assets/img/fit-logo-icon-removebg-preview-png.webp'
-  whatsapp = '81297219344'
+  whatsapp = '817014241107'
 
 [markup]
   [markup.goldmark]
