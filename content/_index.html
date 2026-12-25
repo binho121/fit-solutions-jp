@@ -572,12 +572,27 @@ tailScripts: |
       });
     });
   
-    // lead form -> WhatsApp handoff (página de teste, sem backend)
+    // lead form -> envia pra /send.php (e-mail pra fabiano@nogaih.com), redireciona pra /thanks/
     document.getElementById('leadForm').addEventListener('submit', function(e){
       e.preventDefault();
-      const f = new FormData(this);
-      const msg = `Olá! Vim pelo site.%0ANome: ${encodeURIComponent(f.get('nome'))}%0ATelefone: ${encodeURIComponent(f.get('telefone'))}%0AE-mail: ${encodeURIComponent(f.get('email'))}%0ATipo: ${encodeURIComponent(f.get('tipo'))}%0AServiço de interesse: ${encodeURIComponent(f.get('servico'))}%0AMensagem: ${encodeURIComponent(f.get('mensagem'))}`;
-      window.open(`https://wa.me/817014241107?text=${msg}`, '_blank');
+      const f = this;
+      const t = new FormData(f);
+      const btn = f.querySelector('button[type=submit]');
+      if (btn) btn.disabled = true;
+      fetch('/send.php', {method: 'POST', body: t})
+        .then(r => r.json())
+        .then(function(data){
+          if (data.sucesso) {
+            window.location.href = '/thanks/';
+          } else {
+            alert(data.mensagem || 'Não foi possível enviar. Tente novamente.');
+            if (btn) btn.disabled = false;
+          }
+        })
+        .catch(function(){
+          alert('Não foi possível enviar. Tente novamente.');
+          if (btn) btn.disabled = false;
+        });
     });
   </script>
 ---
@@ -973,7 +988,7 @@ tailScripts: |
 <div class="field"><label>Telefone / WhatsApp *</label><input name="telefone" required="" type="tel"/></div>
 </div>
 <div class="row2">
-<div class="field"><label>E-mail</label><input name="email" type="email"/></div>
+<div class="field"><label>E-mail *</label><input name="email" required="" type="email"/></div>
 <div class="field"><label>Tipo de negócio</label>
 <select name="tipo">
 <option>Pessoa física</option>
